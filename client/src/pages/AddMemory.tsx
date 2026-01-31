@@ -23,7 +23,7 @@ export default function AddMemory() {
 
     setIsLoading(true);
     try {
-      const response = await fetch("http://localhost:8001/api/memory", {
+      const response = await fetch("https://8001-i1czg9te74neyspe1d2ak-8207a63b.us2.manus.computer/api/memory", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -27,7 +27,7 @@ export default function Home() {
 
   const fetchMemories = async () => {
     try {
-      const response = await fetch("http://localhost:8001/api/memory");
+      const response = await fetch("https://8001-i1czg9te74neyspe1d2ak-8207a63b.us2.manus.computer/api/memory");
       if (!response.ok) {
         throw new Error("Failed to fetch memories");
       }
@@ -47,7 +47,7 @@ export default function Home() {
     }
 
     try {
-      const response = await fetch(`http://localhost:8001/api/memory/${id}`, {
+      const response = await fetch(`https://8001-i1czg9te74neyspe1d2ak-8207a63b.us2.manus.computer/api/memory/${id}`, {
         method: "DELETE",
       });
 
