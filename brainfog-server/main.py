@@ -48,12 +48,14 @@ def create_memory(
     memory: MemoryCreate,
     db: Session = Depends(get_db)
 ) -> MemoryResponse:
-    """Create a new memory."""
+    """
+    Create a new memory.
+    
+    The backend automatically extracts keywords and nametags from the memory text
+    using an AI agent. No need to provide keywords or nametags manually.
+    """
     service = MemoryService(db)
-    created_memory = service.create_memory(
-        memory_text=memory.memory,
-        keywords=memory.keywords
-    )
+    created_memory = service.create_memory(memory_text=memory.memory)
     return MemoryResponse.from_orm(created_memory)
 
 
@@ -93,12 +95,16 @@ def update_memory(
     memory_update: MemoryUpdate,
     db: Session = Depends(get_db)
 ) -> MemoryResponse:
-    """Update an existing memory."""
+    """
+    Update an existing memory.
+    
+    The backend automatically extracts keywords and nametags from the updated memory text
+    using an AI agent.
+    """
     service = MemoryService(db)
     updated_memory = service.update_memory(
         memory_id=memory_id,
-        memory_text=memory_update.memory,
-        keywords=memory_update.keywords
+        memory_text=memory_update.memory
     )
     
     if not updated_memory:

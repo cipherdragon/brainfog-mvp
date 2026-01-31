@@ -3,6 +3,7 @@ from sqlalchemy import and_, or_
 from datetime import datetime
 from typing import List, Optional
 from app.models import Memory, Keyword
+from app.models.nametag import Nametag
 
 
 class MemoryRepository:
@@ -11,8 +12,9 @@ class MemoryRepository:
     def __init__(self, session: Session):
         self.session = session
     
-    def create(self, memory_text: str, keywords: Optional[List[str]] = None) -> Memory:
-        """Create a new memory with associated keywords."""
+    def create(self, memory_text: str, keywords: Optional[List[str]] = None, 
+               nametags: Optional[List[str]] = None) -> Memory:
+        """Create a new memory with associated keywords and nametags."""
         memory = Memory(
             memory=memory_text,
             timestamp=datetime.utcnow()
@@ -32,6 +34,21 @@ class MemoryRepository:
                 keyword_objects.append(keyword)
             
             memory.keywords = keyword_objects
+        
+        if nametags:
+            nametag_objects = []
+            for nametag_text in nametags:
+                nametag = self.session.query(Nametag).filter(
+                    Nametag.word == nametag_text
+                ).first()
+                
+                if not nametag:
+                    nametag = Nametag(word=nametag_text)
+                    self.session.add(nametag)
+                
+                nametag_objects.append(nametag)
+            
+            memory.nametags = nametag_objects
         
         self.session.add(memory)
         self.session.commit()
@@ -64,7 +81,7 @@ class MemoryRepository:
         return memories
     
     def update(self, memory_id: int, memory_text: Optional[str] = None, 
-               keywords: Optional[List[str]] = None) -> Optional[Memory]:
+               keywords: Optional[List[str]] = None, nametags: Optional[List[str]] = None) -> Optional[Memory]:
         """Update an existing memory."""
         memory = self.get_by_id(memory_id)
         if not memory:
@@ -87,6 +104,21 @@ class MemoryRepository:
                 keyword_objects.append(keyword)
             
             memory.keywords = keyword_objects
+        
+        if nametags is not None:
+            nametag_objects = []
+            for nametag_text in nametags:
+                nametag = self.session.query(Nametag).filter(
+                    Nametag.word == nametag_text
+                ).first()
+                
+                if not nametag:
+                    nametag = Nametag(word=nametag_text)
+                    self.session.add(nametag)
+                
+                nametag_objects.append(nametag)
+            
+            memory.nametags = nametag_objects
         
         self.session.commit()
         self.session.refresh(memory)

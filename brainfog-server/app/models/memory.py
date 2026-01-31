@@ -5,6 +5,7 @@ from typing import List, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .keyword import Keyword
+    from .nametag import Nametag
 
 # Import Base from database module
 from app.database import Base
@@ -15,6 +16,14 @@ memory_keyword_association = Table(
     Base.metadata,
     Column('memory_id', Integer, ForeignKey('memories.id', ondelete='CASCADE'), primary_key=True),
     Column('keyword_id', Integer, ForeignKey('keywords.id', ondelete='CASCADE'), primary_key=True)
+)
+
+# Association table for many-to-many relationship between Memory and Nametag
+memory_nametag_association = Table(
+    'memory_nametag_association',
+    Base.metadata,
+    Column('memory_id', Integer, ForeignKey('memories.id', ondelete='CASCADE'), primary_key=True),
+    Column('nametag_id', Integer, ForeignKey('nametags.id', ondelete='CASCADE'), primary_key=True)
 )
 
 
@@ -31,6 +40,14 @@ class Memory(Base):
     keywords: Mapped[List["Keyword"]] = relationship(
         "Keyword",
         secondary=memory_keyword_association,
+        back_populates="memories",
+        cascade="all, delete"
+    )
+    
+    # Relationship to nametags
+    nametags: Mapped[List["Nametag"]] = relationship(
+        "Nametag",
+        secondary=memory_nametag_association,
         back_populates="memories",
         cascade="all, delete"
     )
